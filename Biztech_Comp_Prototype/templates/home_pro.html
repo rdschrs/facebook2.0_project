@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block content %}
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <!-- LEFT COLUMN (Feed) -->
+    <div class="lg:col-span-8 space-y-8">
+        
+        <!-- Hero Search Section -->
+        <div class="bg-gradient-to-r from-blue-900 to-indigo-800 rounded-3xl p-8 text-white shadow-2xl relative overflow-hidden" data-aos="fade-down">
+            <!-- Decorative circle -->
+            <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white opacity-10 blur-3xl"></div>
+            
+            <h1 class="text-4xl font-extrabold mb-3 relative z-10">
+                {% if current_user.is_authenticated %}
+                    Hello, {{ current_user.username }}! 👋
+                {% else %}
+                    Welcome to UBC Connect 🚀
+                {% endif %}
+            </h1>
+            <p class="text-blue-100 mb-6 relative z-10">Discover events tailored to your vibe.</p>
+            
+            <div class="relative z-10">
+                <input type="search" id="eventSearch" 
+                    class="w-full py-4 pl-12 pr-4 text-gray-900 bg-white/95 backdrop-blur rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/30 shadow-lg transition-all" 
+                    placeholder="Search for 'Football', 'Art', 'Free Food'...">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">🔍</span>
+            </div>
+        </div>
+
+        <!-- NEW FANCY EVENT CARDS -->
+        <div id="eventContainer" class="space-y-8">
+        {% for event in events %}
+        <div class="group relative bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden border border-gray-100 event-item" data-aos="fade-up">
+            
+            <!-- 1. The Image Area -->
+            <div class="h-64 w-full relative overflow-hidden">
+                <img src="{{ event.image_url }}" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700 ease-in-out">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                
+                <!-- Floating Date Badge -->
+                <div class="absolute top-4 left-4 bg-white/95 backdrop-blur rounded-xl p-3 text-center shadow-lg min-w-[70px]">
+                    <span class="block text-xs font-bold text-red-500 uppercase tracking-wide">{{ event.date_time.strftime('%b') }}</span>
+                    <span class="block text-2xl font-extrabold text-gray-900 leading-none">{{ event.date_time.strftime('%d') }}</span>
+                </div>
+
+                <!-- Category Tag -->
+                <div class="absolute top-4 right-4">
+                    <span class="bg-black/50 backdrop-blur text-white px-4 py-1.5 rounded-full text-xs font-bold border border-white/20 category-tag">
+                        {{ event.category }}
+                    </span>
+                </div>
+
+                <!-- Title Overlay (Bottom of Image) -->
+                <div class="absolute bottom-0 left-0 w-full p-6">
+                    {% if current_user.is_authenticated and event.target_faculty == current_user.faculty %}
+                        <span class="inline-block bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded mb-2">FOR YOU</span>
+                    {% endif %}
+                    <h3 class="text-3xl font-bold text-white leading-tight mb-1 drop-shadow-md event-title">{{ event.title }}</h3>
+                    <p class="text-gray-300 text-sm flex items-center gap-1">
+                        <span>📍 {{ event.location }}</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- 2. The Content Area -->
+            <div class="p-6">
+                <div class="flex items-start justify-between">
+                    <p class="text-gray-600 leading-relaxed text-sm line-clamp-2 event-desc pr-4 flex-grow">
+                        {{ event.description }}
+                    </p>
+                    
+                    <!-- Calendar Add Button (Icon Style) -->
+                    <a href="https://www.google.com/calendar/render?action=TEMPLATE&text={{ event.title }}&details={{ event.description }}&location={{ event.location }}&dates={{ event.date_time.strftime('%Y%m%dT%H%M%S') }}/{{ event.date_time.strftime('%Y%m%dT%H%M%S') }}" 
+                       target="_blank"
+                       class="flex-shrink-0 text-gray-400 hover:text-blue-600 transition" title="Add to Calendar">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </a>
+                </div>
+
+                <!-- 3. Action Footer -->
+                <div class="mt-6 flex items-center justify-between border-t border-gray-100 pt-4">
+                    <div class="flex -space-x-2 overflow-hidden">
+                        <img class="inline-block h-8 w-8 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=64&h=64" alt=""/>
+                        <img class="inline-block h-8 w-8 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=64&h=64" alt=""/>
+                        <div class="h-8 w-8 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-500 ring-2 ring-white">+{{ event.rsvp_count }}</div>
+                    </div>
+
+                    <a href="{{ url_for('rsvp', event_id=event.id) }}" 
+                       class="relative inline-flex items-center justify-center px-6 py-2.5 overflow-hidden font-bold text-white transition-all duration-300 bg-blue-900 rounded-lg group hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+                       data-title="{{ event.title }}"
+                       data-start="{{ event.date_time.isoformat() }}"
+                       onmouseenter="previewEvent(this)"
+                       onmouseleave="removePreview()">
+                        <span class="mr-2">RSVP</span>
+                        <span class="bg-blue-700 px-1.5 py-0.5 rounded text-[10px]">+10 XP</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN (Tools) -->
+    <div class="lg:col-span-4 space-y-6 relative">
+        <!-- Host Card -->
+        <div class="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-3xl p-6 text-white text-center shadow-xl transform hover:-translate-y-1 transition cursor-pointer relative z-10 overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-10 -mt-10"></div>
+            <h3 class="font-extrabold text-2xl mb-2 relative z-10">Host an Event?</h3>
+            <p class="text-sm mb-5 opacity-90 relative z-10 font-medium">Got a club meeting or a study session?</p>
+            <a href="{{ url_for('dashboard') }}" class="inline-block bg-white text-orange-600 px-8 py-3 rounded-xl font-bold hover:bg-gray-50 transition shadow-md relative z-10">Create Event</a>
+        </div>
+
+        <!-- Sticky Calendar -->
+        <div class="bg-white rounded-3xl shadow-xl border border-gray-100 p-6 sticky top-24 z-0">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-gray-800 text-lg flex items-center gap-2">
+                    <span>🗓️</span> Schedule
+                </h3>
+                <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">My Plans</span>
+            </div>
+            <div id='calendar' class="text-xs" style="min-height: 400px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Live Search
+    document.getElementById('eventSearch').addEventListener('keyup', function(e) {
+        let term = e.target.value.toLowerCase();
+        let cards = document.querySelectorAll('.event-item');
+        cards.forEach(card => {
+            let title = card.querySelector('.event-title').textContent.toLowerCase();
+            let desc = card.querySelector('.event-desc').textContent.toLowerCase();
+            let cat = card.querySelector('.category-tag') ? card.querySelector('.category-tag').textContent.toLowerCase() : "";
+            if(title.includes(term) || desc.includes(term) || cat.includes(term)) {
+                card.style.display = "block";
+            } else {
+                card.style.display = "none";
+            }
+        });
+    });
+
+    // Calendar
+    var calendar; 
+    var previewEventId = 'preview-event'; 
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var myEvents = {{ calendar_events | tojson }}; 
+
+        calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: { left: 'title', right: 'today prev,next' },
+            height: 'auto',
+            events: myEvents, 
+            eventClick: function(info) { info.jsEvent.preventDefault(); }
+        });
+        calendar.render();
+    });
+
+    function previewEvent(element) {
+        if (!calendar) return;
+        let title = element.getAttribute('data-title');
+        let start = element.getAttribute('data-start');
+        calendar.addEvent({
+            id: previewEventId, title: "PREVIEW", start: start,
+            color: "#9ca3af", display: 'block'
+        });
+        calendar.gotoDate(start);
+    }
+
+    function removePreview() {
+        if (!calendar) return;
+        let event = calendar.getEventById(previewEventId);
+        if (event) event.remove();
+    }
+</script>
+{% endblock %}

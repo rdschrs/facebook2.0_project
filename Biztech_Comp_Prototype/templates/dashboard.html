@@ -1,36 +1,74 @@
-<!DOCTYPE html>
-<head>
-    <title>RA Dashboard</title>
-    <link rel="stylesheet" href="https://unpkg.com/mvp.css">
-</head>
-<body>
-    <header><h1>🛠️ RA Event Creator</h1></header>
-    <main>
-        <form method="POST">
-            <label>Event Title (Tip: Add [FREE] or [$5] if applicable)</label>
-            <input type="text" name="title" required placeholder="e.g. [Free] Pizza Night">
-            
-            <label>Location</label>
-            <input type="text" name="location" required>
-            
-            <label>Category / Audience</label>
-            <select name="category" required>
-                <option value="FirstYear">🐣 First Year / Residence</option>
-                <option value="Club">♣️ Club Event</option>
-                <option value="Social">🎉 Social & Parties</option>
-                <option value="Active">⚽ Sports & Outdoors</option>
-                <option value="Academic">🧠 Career & Study</option>
-                <option value="Creative">🎨 Arts & Chill</option>
-            </select>
+{% extends "base.html" %}
 
-            <label>Date & Time</label>
-            <input type="datetime-local" name="date_time" required>
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-8" data-aos="fade-up">
+        
+        <div class="flex items-center justify-between mb-8 border-b pb-4">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">🛠️ Event Creator</h1>
+                <p class="text-gray-500 text-sm">Publish a new event to the campus feed.</p>
+            </div>
+            <a href="{{ url_for('home') }}" class="text-gray-400 hover:text-gray-600">Cancel</a>
+        </div>
+
+        <form method="POST" class="space-y-6">
             
-            <label>Description</label>
-            <textarea name="description"></textarea>
-            
-            <button type="submit">Publish Event</button>
+            <!-- Basic Details -->
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">Event Title</label>
+                <input type="text" name="title" required placeholder="e.g. [Free] Pizza Night @ Nest" 
+                       class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Location</label>
+                    <input type="text" name="location" required placeholder="e.g. The Nest, Room 201" 
+                           class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Date & Time</label>
+                    <input type="datetime-local" name="date_time" required 
+                           class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+            </div>
+
+            <!-- The Algorithm Input -->
+            <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                <h3 class="font-bold text-blue-900 text-sm mb-3">🎯 Audience Targeting (Optional)</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-blue-800 mb-1">Target Faculty</label>
+                        <select name="target_faculty" class="w-full text-sm px-3 py-2 border rounded bg-white">
+                            <option value="All">Everyone</option>
+                            <option value="Arts">Arts</option>
+                            <option value="Science">Science</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="Business">Business</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-blue-800 mb-1">Category</label>
+                        <select name="category" class="w-full text-sm px-3 py-2 border rounded bg-white">
+                            <option value="Social">🎉 Social</option>
+                            <option value="Club">♣️ Club</option>
+                            <option value="Academic">🧠 Academic</option>
+                            <option value="Sports">⚽ Sports</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">Description</label>
+                <textarea name="description" rows="4" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-blue-900 text-white font-bold py-3 rounded-lg hover:bg-blue-800 transition shadow-md">
+                Publish Event
+            </button>
         </form>
-        <a href="/">Back to Home</a>
-    </main>
-</body>
+    </div>
+</div>
+{% endblock %}

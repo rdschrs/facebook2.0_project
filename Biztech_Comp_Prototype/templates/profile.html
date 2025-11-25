@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-8" data-aos="fade-up">
+
+    <!-- 1. The ID Card Section -->
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+        <div class="bg-gradient-to-r from-blue-900 to-blue-800 h-32"></div>
+        <div class="px-8 pb-8 relative">
+            <div class="flex flex-col md:flex-row items-center md:items-end -mt-12 mb-6">
+                <!-- Avatar -->
+                <div class="w-24 h-24 rounded-full bg-white p-1 shadow-lg">
+                    <div class="w-full h-full rounded-full bg-blue-100 flex items-center justify-center text-3xl">
+                        🎓
+                    </div>
+                </div>
+                <!-- Identity -->
+                <div class="mt-4 md:mt-0 md:ml-6 text-center md:text-left flex-grow">
+                    <h1 class="text-3xl font-bold text-gray-900">{{ user.username }}</h1>
+                    <p class="text-gray-500">{{ user.faculty }} Student • {{ user.year_level }} Year</p>
+                </div>
+                <!-- Rank Badge -->
+                <div class="mt-4 md:mt-0 flex flex-col items-center md:items-end">
+                    <div class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Current Rank</div>
+                    <div class="bg-yellow-100 text-yellow-700 px-4 py-1 rounded-full font-bold border border-yellow-200 shadow-sm flex items-center gap-2">
+                        <span>{{ user.get_rank() }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gamification Progress Bar -->
+            <div class="bg-gray-50 rounded-xl p-6 border border-gray-200">
+                <div class="flex justify-between items-end mb-2">
+                    <div>
+                        <span class="text-3xl font-bold text-blue-900">{{ user.social_points }} XP</span>
+                        <span class="text-sm text-gray-500 ml-2">Total Social Score</span>
+                    </div>
+                    <span class="text-sm font-bold text-blue-600">Next Rank: {{ user.get_next_rank_progress() }}%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+                    <div class="bg-blue-600 h-4 rounded-full transition-all duration-1000" style="width: {{ user.get_next_rank_progress() }}%"></div>
+                </div>
+                <p class="text-xs text-gray-400 mt-2 text-center">Earn 10 XP for every event you RSVP to!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. "My Schedule" Section -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Upcoming Events -->
+        <div class="md:col-span-2 space-y-4">
+            <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <span>📅</span> My Schedule
+            </h2>
+            
+            {% if user.attending %}
+                {% for event in user.attending %}
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
+                    <div class="bg-blue-50 text-blue-800 w-16 h-16 rounded-lg flex flex-col items-center justify-center font-bold">
+                        <span class="text-xs uppercase">{{ event.date_time.strftime('%b') }}</span>
+                        <span class="text-xl">{{ event.date_time.strftime('%d') }}</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-900">{{ event.title }}</h3>
+                        <p class="text-sm text-gray-500">{{ event.location }} • {{ event.date_time.strftime('%I:%M %p') }}</p>
+                    </div>
+                    <div class="ml-auto">
+                        <span class="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-bold">Going</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="bg-white p-8 rounded-xl border border-dashed border-gray-300 text-center text-gray-400">
+                    <p>You haven't joined any events yet.</p>
+                    <a href="{{ url_for('home') }}" class="text-blue-600 font-bold hover:underline">Browse Feed</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar: Study Buddies (Mockup) -->
+        <div class="md:col-span-1">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <h3 class="font-bold text-gray-800 mb-4">Students Like You</h3>
+                <p class="text-xs text-gray-500 mb-4">Based on being in {{ user.faculty }}</p>
+                
+                <div class="space-y-4">
+                    <!-- Fake Buddy 1 -->
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-bold">J</div>
+                        <div>
+                            <p class="text-sm font-bold text-gray-900">Jessica T.</p>
+                            <p class="text-xs text-gray-500">{{ user.faculty }} • 2nd Year</p>
+                        </div>
+                        <button class="ml-auto text-blue-600 text-xs font-bold hover:bg-blue-50 px-2 py-1 rounded">Connect</button>
+                    </div>
+                    <!-- Fake Buddy 2 -->
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center font-bold">M</div>
+                        <div>
+                            <p class="text-sm font-bold text-gray-900">Marcus L.</p>
+                            <p class="text-xs text-gray-500">{{ user.faculty }} • 4th Year</p>
+                        </div>
+                        <button class="ml-auto text-blue-600 text-xs font-bold hover:bg-blue-50 px-2 py-1 rounded">Connect</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

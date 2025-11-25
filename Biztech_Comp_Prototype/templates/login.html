@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="glass-card max-w-sm w-full space-y-8 p-10 rounded-2xl shadow-xl" data-aos="zoom-in">
+        
+        <div class="text-center">
+            <h2 class="text-3xl font-extrabold text-gray-900 ubc-blue-text">
+                Welcome Back
+            </h2>
+            <p class="mt-2 text-sm text-gray-500">
+                Log in to access your personalized event feed.
+            </p>
+        </div>
+
+        <form class="mt-8 space-y-6" action="/login" method="POST">
+            
+            <!-- Error Flash Messages -->
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
+                            <p class="text-sm text-red-700">{{ message }}</p>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="rounded-md shadow-sm -space-y-px">
+                <div class="mb-5">
+                    <label for="email-address" class="block text-sm font-medium text-gray-700 mb-1">Email address</label>
+                    <input id="email-address" name="email" type="email" autocomplete="email" required 
+                        class="appearance-none rounded-lg relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required 
+                        class="appearance-none rounded-lg relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm">
+                </div>
+            </div>
+
+            <div>
+                <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-lg text-white bg-blue-900 hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition shadow-md">
+                    Sign in
+                </button>
+            </div>
+            
+            <div class="text-center text-sm mt-4">
+                <span class="text-gray-500">Don't have an account? </span>
+                <a href="{{ url_for('register') }}" class="font-medium text-blue-600 hover:text-blue-500">
+                    Register here
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
